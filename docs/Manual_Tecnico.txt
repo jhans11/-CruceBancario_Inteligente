@@ -1,0 +1,367 @@
+================================================================================
+MANUAL TÉCNICO
+CRUCE BANCARIO INTELIGENTE
+================================================================================
+
+Versión: 1.0
+Autor: Jhans Deiby Echavarría Echavarría
+Fecha: Octubre 2025
+
+================================================================================
+ÍNDICE
+================================================================================
+
+1. ARQUITECTURA DEL SISTEMA
+2. MÓDULOS Y FUNCIONES
+3. ALGORITMO DE CRUCE
+4. ESTRUCTURA DE DATOS
+5. FLUJO DE PROCESAMIENTO
+6. CONFIGURACIÓN Y PARÁMETROS
+7. EXTENSIÓN Y PERSONALIZACIÓN
+
+================================================================================
+1. ARQUITECTURA DEL SISTEMA
+================================================================================
+
+El sistema está diseñado con una arquitectura modular en VBA, separando
+responsabilidades en módulos especializados:
+
+┌─────────────────────────────────────────────────────────────┐
+│                    MÓDULO PRINCIPAL                         │
+│                  Modulo_Cruce.vba                           │
+│  - Orquesta el proceso completo                             │
+│  - Gestiona el flujo de ejecución                           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+│  Limpieza    │   │   Backup     │   │  Reportes    │
+│              │   │              │   │              │
+│ Normaliza    │   │  Respaldos   │   │  Genera      │
+│ Valida       │   │  Restaura    │   │  Exporta     │
+└──────────────┘   └──────────────┘   └──────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            │
+                            ▼
+                    ┌──────────────┐
+                    │   Config      │
+                    │              │
+                    │  Parámetros  │
+                    │  Constantes  │
+                    └──────────────┘
+
+================================================================================
+2. MÓDULOS Y FUNCIONES
+================================================================================
+
+2.1. MODULO_CRUCE.VBA
+---------------------
+Módulo principal que contiene la lógica de cruce.
+
+FUNCIONES PRINCIPALES:
+- EjecutarCruceBancario(): Función principal de entrada
+- BuscarCoincidenciaExacta(): Identifica coincidencias exactas
+- BuscarCoincidenciaToleranciaMonto(): Coincidencias con tolerancia en monto
+- BuscarCoincidenciaToleranciaFecha(): Coincidencias con tolerancia en fecha
+- BuscarCoincidenciaReferenciaParcial(): Coincidencias por referencia parcial
+- ClasificarCoincidencia(): Clasifica el tipo de coincidencia encontrada
+
+ENUMERACIONES:
+- TipoCoincidencia: Define los tipos de coincidencia posibles
+
+FUNCIONES AUXILIARES:
+- CompararMontos(): Compara montos con tolerancia
+- CompararFechas(): Compara fechas con tolerancia
+- NormalizarReferencia(): Normaliza referencias para comparación
+
+2.2. MODULO_LIMPIEZA.VBA
+------------------------
+Módulo encargado de la limpieza y normalización de datos.
+
+FUNCIONES PRINCIPALES:
+- LimpiarDatosBanco(): Limpia datos del extracto bancario
+- LimpiarDatosDMS(): Limpia datos del sistema DMS
+- ValidarDatos(): Valida integridad de datos antes del cruce
+
+FUNCIONES DE NORMALIZACIÓN:
+- EliminarEspacios(): Elimina espacios en blanco
+- NormalizarFecha(): Normaliza formatos de fecha
+- NormalizarMonto(): Normaliza formatos de monto
+- LimpiarReferencia(): Limpia y normaliza referencias
+
+FUNCIONES DE VALIDACIÓN:
+- ValidarDatos(): Valida estructura y contenido
+- DetectarAnomalias(): Identifica registros anómalos
+- EliminarDuplicados(): Elimina registros duplicados
+
+2.3. MODULO_BACKUP.VBA
+----------------------
+Módulo para gestión de respaldos automáticos.
+
+FUNCIONES PRINCIPALES:
+- CrearBackupAntesDeCruce(): Crea backup antes de procesar
+- CrearBackupArchivo(): Crea backup de un archivo específico
+- RestaurarDesdeBackup(): Restaura archivo desde backup
+
+FUNCIONES DE GESTIÓN:
+- VerificarCarpetaBackups(): Verifica/crea carpeta de backups
+- LimpiarBackupsAntiguos(): Limpia backups antiguos
+- ListarBackups(): Lista backups disponibles
+
+2.4. MODULO_REPORTES.VBA
+------------------------
+Módulo para generación de reportes y resultados.
+
+FUNCIONES PRINCIPALES:
+- GenerarReporteCompleto(): Genera reporte completo del cruce
+- GenerarHojaResumen(): Crea hoja de resumen estadístico
+- GenerarHojaCoincidenciasExactas(): Crea hoja de coincidencias exactas
+- GenerarHojaCoincidenciasTolerancia(): Crea hoja de coincidencias con tolerancia
+- GenerarHojaSinCoincidencias(): Crea hoja de registros sin coincidencia
+- GenerarReporteExcepciones(): Genera reporte de excepciones
+
+FUNCIONES DE FORMATO:
+- AplicarFormatoReporte(): Aplica formato profesional a reportes
+- ExportarReporteAPDF(): Exporta reporte a formato PDF
+
+FUNCIONES DE ANÁLISIS:
+- GenerarEstadisticas(): Genera estadísticas del cruce
+
+2.5. MODULO_CONFIG.VBA
+----------------------
+Módulo de configuración centralizada.
+
+CONSTANTES:
+- Tolerancias por defecto
+- Rutas por defecto
+- Configuración de columnas
+
+VARIABLES GLOBALES:
+- g_ToleranciaMonto: Tolerancia configurada para montos
+- g_ToleranciaFecha: Tolerancia configurada para fechas
+- g_RutaDatos: Ruta de archivos de datos
+- g_RutaBackups: Ruta de backups
+- g_RutaReportes: Ruta de reportes
+
+FUNCIONES:
+- InicializarConfiguracion(): Inicializa con valores por defecto
+- CargarConfiguracion(): Carga configuración desde archivo
+- GuardarConfiguracion(): Guarda configuración en archivo
+- EstablecerToleranciaMonto(): Establece tolerancia de monto
+- EstablecerToleranciaFecha(): Establece tolerancia de fecha
+- MostrarConfiguracion(): Muestra configuración actual
+- ValidarConfiguracion(): Valida configuración
+
+================================================================================
+3. ALGORITMO DE CRUCE
+================================================================================
+
+El algoritmo de cruce sigue una estrategia de priorización:
+
+PASO 1: LIMPIEZA Y NORMALIZACIÓN
+---------------------------------
+- Normalizar formatos de fecha
+- Normalizar formatos de monto
+- Limpiar referencias (espacios, mayúsculas/minúsculas)
+- Validar integridad de datos
+
+PASO 2: CRUCE POR PRIORIDAD
+----------------------------
+Para cada registro bancario:
+  1. Buscar coincidencia exacta (monto, fecha, referencia)
+  2. Si no encuentra, buscar con tolerancia en monto
+  3. Si no encuentra, buscar con tolerancia en fecha
+  4. Si no encuentra, buscar por referencia parcial
+  5. Si no encuentra, marcar como sin coincidencia
+
+PASO 3: CLASIFICACIÓN
+---------------------
+- Clasificar cada coincidencia según su tipo
+- Registrar diferencias cuando aplica tolerancia
+- Marcar registros sin coincidencia
+
+PASO 4: GENERACIÓN DE REPORTES
+-------------------------------
+- Generar resumen estadístico
+- Generar hojas detalladas por tipo de coincidencia
+- Aplicar formato profesional
+
+LÓGICA DE COINCIDENCIA EXACTA:
+------------------------------
+CoincidenciaExacta = (MontoBanco = MontoDMS) AND
+                     (FechaBanco = FechaDMS) AND
+                     (ReferenciaBanco = ReferenciaDMS)
+
+LÓGICA DE TOLERANCIA EN MONTO:
+------------------------------
+CoincidenciaMonto = (Abs(MontoBanco - MontoDMS) <= ToleranciaMonto) AND
+                    (FechaBanco = FechaDMS) AND
+                    (ReferenciaBanco = ReferenciaDMS)
+
+LÓGICA DE TOLERANCIA EN FECHA:
+------------------------------
+CoincidenciaFecha = (MontoBanco = MontoDMS) AND
+                   (Abs(FechaBanco - FechaDMS) <= ToleranciaFecha) AND
+                   (ReferenciaBanco = ReferenciaDMS)
+
+LÓGICA DE REFERENCIA PARCIAL:
+-----------------------------
+CoincidenciaReferencia = (MontoBanco = MontoDMS) AND
+                         (ReferenciaBanco contiene ReferenciaDMS o viceversa)
+
+================================================================================
+4. ESTRUCTURA DE DATOS
+================================================================================
+
+REGISTRO BANCARIO:
+------------------
+- Fecha: Date
+- Monto: Double
+- Referencia: String
+
+REGISTRO DMS:
+-------------
+- Fecha: Date
+- Monto: Double
+- Referencia: String
+
+RESULTADO DE CRUCE:
+-------------------
+- TipoCoincidencia: Enum
+- RegistroBanco: Variant
+- RegistroDMS: Variant
+- DiferenciaMonto: Double (si aplica)
+- DiferenciaFecha: Integer (si aplica)
+
+COLECCIONES UTILIZADAS:
+-----------------------
+- Collection: Para almacenar registros y resultados
+- Dictionary: Para estadísticas y configuraciones
+
+================================================================================
+5. FLUJO DE PROCESAMIENTO
+================================================================================
+
+┌─────────────────────────────────────────────────────────────┐
+│ 1. INICIALIZACIÓN                                            │
+│    - Cargar configuración                                    │
+│    - Verificar rutas y archivos                             │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 2. BACKUP                                                    │
+│    - Crear backup de archivos de entrada                    │
+│    - Registrar en log                                        │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 3. CARGA DE DATOS                                            │
+│    - Cargar datos bancarios                                 │
+│    - Cargar datos DMS                                        │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 4. LIMPIEZA                                                  │
+│    - Normalizar fechas                                       │
+│    - Normalizar montos                                       │
+│    - Limpiar referencias                                     │
+│    - Validar datos                                           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 5. CRUCE                                                     │
+│    - Para cada registro bancario:                           │
+│      * Buscar coincidencias por prioridad                   │
+│      * Clasificar resultado                                 │
+│    - Almacenar resultados                                   │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 6. REPORTES                                                  │
+│    - Generar resumen                                         │
+│    - Generar hojas detalladas                                │
+│    - Aplicar formato                                         │
+│    - Guardar archivo                                         │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 7. FINALIZACIÓN                                              │
+│    - Mostrar resumen al usuario                             │
+│    - Registrar en log                                        │
+└─────────────────────────────────────────────────────────────┘
+
+================================================================================
+6. CONFIGURACIÓN Y PARÁMETROS
+================================================================================
+
+PARÁMETROS CONFIGURABLES:
+-------------------------
+- ToleranciaMonto: Diferencia máxima permitida en montos (default: 0.01)
+- ToleranciaFecha: Días de diferencia máxima en fechas (default: 3)
+- RutaDatos: Ruta de archivos de entrada
+- RutaBackups: Ruta de archivos de backup
+- RutaReportes: Ruta de archivos de salida
+- CrearBackupAutomatico: Habilitar/deshabilitar backups
+- GenerarReporteDetallado: Habilitar/deshabilitar reporte detallado
+
+CONFIGURACIÓN DE COLUMNAS:
+--------------------------
+Las columnas se configuran mediante constantes en Modulo_Config:
+- COL_FECHA_BANCO: Columna de fecha en archivo bancario
+- COL_MONTO_BANCO: Columna de monto en archivo bancario
+- COL_REFERENCIA_BANCO: Columna de referencia en archivo bancario
+- COL_FECHA_DMS: Columna de fecha en archivo DMS
+- COL_MONTO_DMS: Columna de monto en archivo DMS
+- COL_REFERENCIA_DMS: Columna de referencia en archivo DMS
+
+================================================================================
+7. EXTENSIÓN Y PERSONALIZACIÓN
+================================================================================
+
+AGREGAR NUEVOS TIPOS DE COINCIDENCIA:
+-------------------------------------
+1. Agregar nuevo valor al Enum TipoCoincidencia
+2. Crear función de búsqueda correspondiente
+3. Actualizar función ClasificarCoincidencia
+4. Agregar hoja de reporte si es necesario
+
+MODIFICAR LÓGICA DE CRUCE:
+--------------------------
+1. Modificar funciones en Modulo_Cruce
+2. Ajustar prioridades en ClasificarCoincidencia
+3. Actualizar documentación
+
+AGREGAR NUEVOS REPORTES:
+------------------------
+1. Crear función en Modulo_Reportes
+2. Llamar desde GenerarReporteCompleto
+3. Aplicar formato correspondiente
+
+MODIFICAR ESTRUCTURA DE DATOS:
+------------------------------
+1. Ajustar constantes de columnas en Modulo_Config
+2. Actualizar funciones de carga de datos
+3. Actualizar funciones de limpieza
+
+================================================================================
+NOTAS TÉCNICAS
+================================================================================
+
+- El sistema utiliza Option Explicit para forzar declaración de variables
+- Se recomienda manejo de errores con On Error GoTo
+- Las colecciones se utilizan para flexibilidad en estructuras de datos
+- Los archivos se manejan con rutas relativas desde el directorio del proyecto
+
+================================================================================
+FIN DEL MANUAL TÉCNICO
+================================================================================
+

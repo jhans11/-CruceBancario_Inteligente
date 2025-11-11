@@ -1,0 +1,46 @@
+# Archivos de Excel temporales
+~$*.xlsx
+~$*.xlsm
+~$*.xls
+
+# Archivos de backup de Excel
+*.xlk
+
+# Archivos de respaldo del sistema
+backups/*.xlsx
+backups/*.xlsm
+backups/*.xls
+!backups/.gitkeep
+
+# Archivos de resultados temporales
+data/Resultados_Cruce_*.xlsx
+data/Resultados_Cruce_*.xlsm
+
+# Archivos de log
+*.log
+
+# Archivos de configuración personal
+*.config.local
+config_personal.vba
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos de Visual Studio Code (si se usa)
+.vscode/
+
+# Archivos de usuario de Excel
+*.xlsb
+
+# Archivos temporales de Windows
+*.tmp
+*.temp
+
+# Archivos de caché
+*.cache
+
+# Mantener estructura de carpetas vacías
+!.gitkeep
+

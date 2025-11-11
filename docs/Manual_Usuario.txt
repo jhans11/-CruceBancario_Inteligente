@@ -1,0 +1,233 @@
+================================================================================
+MANUAL DE USUARIO
+CRUCE BANCARIO INTELIGENTE
+================================================================================
+
+Versión: 1.0
+Autor: Jhans Deiby Echavarría Echavarría
+Fecha:Octubre 2025
+
+================================================================================
+ÍNDICE
+================================================================================
+
+1. INTRODUCCIÓN
+2. REQUISITOS DEL SISTEMA
+3. INSTALACIÓN
+4. PREPARACIÓN DE DATOS
+5. EJECUCIÓN DEL CRUCE
+6. INTERPRETACIÓN DE RESULTADOS
+7. SOLUCIÓN DE PROBLEMAS
+8. PREGUNTAS FRECUENTES
+
+================================================================================
+1. INTRODUCCIÓN
+================================================================================
+
+El Sistema de Cruce Bancario Inteligente es una herramienta desarrollada en VBA
+para Excel que automatiza el proceso de conciliación entre extractos bancarios
+y registros del sistema DMS (o similar).
+
+El sistema identifica automáticamente:
+- Coincidencias exactas entre registros
+- Coincidencias con tolerancia en montos
+- Coincidencias con tolerancia en fechas
+- Coincidencias por referencia parcial
+- Registros sin coincidencia
+
+================================================================================
+2. REQUISITOS DEL SISTEMA
+================================================================================
+
+- Microsoft Excel 2010 o superior
+- Macros habilitadas en Excel
+- Permisos para ejecutar código VBA
+- Archivos de entrada en formato Excel (.xlsx o .xlsm)
+
+================================================================================
+3. INSTALACIÓN
+================================================================================
+
+PASO 1: Importar Módulos VBA
+-----------------------------
+1. Abrir Excel
+2. Presionar Alt + F11 para abrir el editor de Visual Basic
+3. En el menú: Archivo > Importar archivo...
+4. Seleccionar cada archivo .vba de la carpeta src/:
+   - Modulo_Cruce.vba
+   - Modulo_Limpieza.vba
+   - Modulo_Backup.vba
+   - Modulo_Reportes.vba
+   - Modulo_Config.vba
+
+PASO 2: Verificar Instalación
+------------------------------
+1. En el editor VBA, verificar que todos los módulos aparecen en el panel
+2. Cerrar el editor VBA
+3. Guardar el libro Excel como .xlsm (con macros)
+
+================================================================================
+4. PREPARACIÓN DE DATOS
+================================================================================
+
+FORMATO DE ARCHIVO BANCARIO
+---------------------------
+El archivo del banco debe contener las siguientes columnas (en este orden):
+- Columna A: Fecha (formato fecha)
+- Columna B: Monto (formato numérico)
+- Columna C: Referencia (texto)
+
+La primera fila puede contener encabezados, el sistema los detectará
+automáticamente.
+
+FORMATO DE ARCHIVO DMS
+----------------------
+El archivo DMS debe tener la misma estructura:
+- Columna A: Fecha (formato fecha)
+- Columna B: Monto (formato numérico)
+- Columna C: Referencia (texto)
+
+IMPORTANTE:
+- Los archivos deben estar en formato Excel (.xlsx o .xlsm)
+- No deben contener filas completamente vacías en medio de los datos
+- Las fechas deben estar en formato reconocible por Excel
+- Los montos deben ser números (sin símbolos de moneda en la celda)
+
+================================================================================
+5. EJECUCIÓN DEL CRUCE
+================================================================================
+
+MÉTODO 1: Desde el Editor VBA
+------------------------------
+1. Abrir el editor VBA (Alt + F11)
+2. Abrir el módulo Modulo_Cruce
+3. Colocar el cursor en la función EjecutarCruceBancario
+4. Presionar F5 o hacer clic en "Ejecutar"
+
+MÉTODO 2: Desde Excel (si se crea botón)
+------------------------------------------
+1. En la hoja de Excel, crear un botón de formulario
+2. Asignar la macro: EjecutarCruceBancario
+3. Hacer clic en el botón para ejecutar
+
+CONFIGURACIÓN ANTES DE EJECUTAR
+--------------------------------
+Antes de ejecutar, es recomendable configurar los parámetros:
+
+1. Abrir el editor VBA
+2. En Modulo_Config, ajustar si es necesario:
+   - Tolerancia de monto (por defecto: 0.01)
+   - Tolerancia de fecha en días (por defecto: 3 días)
+   - Rutas de archivos
+
+PROCESO AUTOMÁTICO
+------------------
+Al ejecutar, el sistema realizará:
+1. Creación de backup automático (si está habilitado)
+2. Carga de datos bancarios
+3. Carga de datos DMS
+4. Limpieza y normalización de datos
+5. Proceso de cruce inteligente
+6. Generación de reportes
+7. Guardado de resultados
+
+================================================================================
+6. INTERPRETACIÓN DE RESULTADOS
+================================================================================
+
+El sistema genera un archivo de resultados con varias hojas:
+
+HOJA: RESUMEN
+-------------
+- Total de registros bancarios procesados
+- Total de registros DMS procesados
+- Cantidad de coincidencias exactas
+- Cantidad de coincidencias con tolerancia
+- Cantidad de registros sin coincidencia
+- Porcentajes de coincidencia
+
+HOJA: COINCIDENCIAS EXACTAS
+----------------------------
+Lista de todos los registros que coincidieron exactamente:
+- Datos del banco
+- Datos del DMS
+- Monto
+- Fecha
+- Referencia
+
+HOJA: COINCIDENCIAS CON TOLERANCIA
+-----------------------------------
+Lista de coincidencias que requirieron tolerancia:
+- Tipo de tolerancia aplicada (monto o fecha)
+- Diferencia encontrada
+- Datos de ambos registros
+
+HOJA: SIN COINCIDENCIAS
+------------------------
+Lista de registros que no encontraron coincidencia:
+- Registros bancarios sin coincidencia
+- Registros DMS sin coincidencia
+
+================================================================================
+7. SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+PROBLEMA: "Error al cargar datos"
+SOLUCIÓN: Verificar que los archivos existen y tienen el formato correcto
+
+PROBLEMA: "No se encuentran coincidencias"
+SOLUCIÓN: 
+- Verificar que los datos están en el formato correcto
+- Ajustar tolerancias en Modulo_Config
+- Revisar que las referencias no tengan espacios extra
+
+PROBLEMA: "Error de ejecución"
+SOLUCIÓN:
+- Verificar que las macros están habilitadas
+- Revisar que todos los módulos están importados
+- Verificar permisos de escritura en carpetas
+
+PROBLEMA: "Backup no se crea"
+SOLUCIÓN:
+- Verificar que existe la carpeta "backups"
+- Verificar permisos de escritura
+- Revisar configuración en Modulo_Config
+
+================================================================================
+8. PREGUNTAS FRECUENTES
+================================================================================
+
+P: ¿Puedo usar el sistema con otros formatos de archivo?
+R: Actualmente solo soporta Excel (.xlsx, .xlsm). Para otros formatos, 
+   primero conviértalos a Excel.
+
+P: ¿Qué pasa si tengo muchas filas de datos?
+R: El sistema está diseñado para manejar grandes volúmenes, pero el tiempo
+   de procesamiento puede aumentar proporcionalmente.
+
+P: ¿Puedo personalizar las columnas?
+R: Sí, ajuste las constantes en Modulo_Config para cambiar el orden de
+   las columnas.
+
+P: ¿Los archivos originales se modifican?
+R: No, el sistema crea backups y trabaja con copias. Los originales no
+   se modifican.
+
+P: ¿Cómo interpreto las tolerancias?
+R: 
+- Tolerancia de monto: diferencia máxima permitida entre montos
+- Tolerancia de fecha: días de diferencia máxima permitida entre fechas
+
+================================================================================
+CONTACTO Y SOPORTE
+================================================================================
+
+Para consultas técnicas o mejoras, consultar la documentación técnica o
+el repositorio del proyecto en GitHub.
+
+Desarrollado por: Jhans Deiby Echavarría Echavarría
+
+================================================================================
+FIN DEL MANUAL
+================================================================================
+
